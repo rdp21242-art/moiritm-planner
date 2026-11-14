@@ -1,780 +1,431 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0b10">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Мой ритм">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>Мой ритм — планер</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111318">
+<title>Мой склад — Ozon API</title>
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#0a0b10;
-  --panel:#12141c;
-  --panel2:#1a1d28;
-  --line:#2a2f42;
-  --text:#f5f7ff;
-  --muted:#8b93a8;
-  --accent:#d4ff00;
-  --accentText:#0d1400;
-  --blue:#00e5ff;
-  --radius:20px;
-  --neon-pink:#ff2d95;
-  --neon-orange:#ff6b00;
-  --neon-cyan:#00f0ff;
-  --neon-violet:#b44dff;
-  --neon-lime:#d4ff00;
-  --neon-green:#39ff14;
-  --neon-coral:#ff5e7a;
-  --neon-yellow:#ffe600;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 calc(86px + env(safe-area-inset-bottom));}
-button,input{font:inherit}button{cursor:pointer;color:inherit;border:0}
-.wrap{max-width:680px;margin:auto;padding:18px 16px 28px}
-.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 18px}
-.eyebrow{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
-.brand{font-size:24px;font-weight:750;letter-spacing:-.04em}
-.date{font-size:13px;color:var(--muted);text-align:right}
-.hero{background:linear-gradient(145deg,#14182a 0%,#0e1018 50%,#1a1030 100%);border:1px solid var(--line);border-radius:26px;padding:20px;margin-bottom:14px;box-shadow:0 0 40px rgba(180,77,255,.08),0 8px 28px rgba(0,0,0,.35)}
-.hero h1{font-size:26px;line-height:1.15;letter-spacing:-.04em;margin:6px 0 6px}
-.hero p{color:var(--muted);margin:0 0 14px;font-size:14px}
-.hero-row{display:flex;align-items:center;gap:12px}
-.progress{height:8px;background:#1e2436;border-radius:10px;overflow:hidden;flex:1;box-shadow:inset 0 0 8px rgba(0,0,0,.4)}
-.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#d4ff00,#39ff14,#00f0ff);border-radius:10px;transition:width .25s ease;box-shadow:0 0 12px rgba(212,255,0,.5)}
-.progress-label{font-size:12px;color:var(--muted);white-space:nowrap}
-
-.counters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-.counter-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;position:relative;overflow:hidden}
-.counter-card:before{content:"";position:absolute;inset:0;opacity:.15;background:linear-gradient(135deg,var(--c1),var(--c2));pointer-events:none}
-.counter-card.week{--c1:#00e5ff;--c2:#b44dff}
-.counter-card.chores{--c1:#d4ff00;--c2:#39ff14}
-.counter-card .c-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
-.counter-card .c-value{font-size:22px;font-weight:750;letter-spacing:-.03em}
-.counter-card .c-bar{height:5px;background:#1e2436;border-radius:6px;margin-top:8px;overflow:hidden}
-.counter-card .c-bar span{display:block;height:100%;border-radius:6px;transition:width .25s}
-.counter-card.week .c-bar span{background:linear-gradient(90deg,#00e5ff,#b44dff);box-shadow:0 0 8px rgba(0,229,255,.5)}
-.counter-card.chores .c-bar span{background:linear-gradient(90deg,#d4ff00,#39ff14);box-shadow:0 0 8px rgba(212,255,0,.5)}
-
-.tabs{display:flex;gap:7px;background:#0e1018;border:1px solid var(--line);padding:5px;border-radius:15px;margin-bottom:18px}
-.tab{flex:1;padding:11px 4px;border-radius:11px;background:transparent;color:var(--muted);font-size:13px;font-weight:650}
-.tab.active{background:#1e2436;color:var(--text);box-shadow:0 0 12px rgba(212,255,0,.12)}
-.section-head{display:flex;justify-content:space-between;align-items:end;margin:18px 2px 11px}
-.section-head h2{font-size:19px;margin:0;letter-spacing:-.03em}
-.sub{font-size:12px;color:var(--muted)}
-.day-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 0 16px}
-.day{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 2px 9px;text-align:center;min-width:0;transition:transform .12s,box-shadow .12s}
-.day .dow{font-size:10px;color:var(--muted);text-transform:uppercase}
-.day .num{font-size:17px;font-weight:700;margin-top:3px}
-.day.selected{background:var(--accent);color:var(--accentText);border-color:var(--accent);transform:scale(1.05);box-shadow:0 0 18px rgba(212,255,0,.45)}
-.day.selected .dow{color:#3d4a00}
-
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:10px}
-.card.task-tile{border:0;position:relative;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:grab;touch-action:none;user-select:none}
-.card.task-tile:active{cursor:grabbing}
-.card.task-tile.dragging{opacity:.55;transform:scale(1.02);box-shadow:0 0 24px rgba(212,255,0,.3);z-index:5}
-.card.task-tile.drag-over{outline:2px solid var(--neon-cyan);outline-offset:2px}
-.card.task-tile:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--tile);box-shadow:0 0 12px var(--tile)}
-.card.task-tile.cat-home{background:linear-gradient(135deg,#0f2a22,#0c1e1a);--tile:#39ff14}
-.card.task-tile.cat-hobby{background:linear-gradient(135deg,#22153a,#1a1030);--tile:#b44dff}
-.card.task-tile.cat-sport{background:linear-gradient(135deg,#2e1c0c,#24160a);--tile:#ff6b00}
-.card.task-tile.cat-family{background:linear-gradient(135deg,#2a1020,#1e0c18);--tile:#ff2d95}
-.card.task-tile.cat-rest{background:linear-gradient(135deg,#0c1e30,#0a1826);--tile:#00e5ff}
-.card.task-tile.cat-work{background:linear-gradient(135deg,#1a1e28,#141820);--tile:#8b93a8}
-.card.task-tile[data-hue="0"]{--tile:#39ff14}.card.task-tile[data-hue="1"]{--tile:#b44dff}
-.card.task-tile[data-hue="2"]{--tile:#ff6b00}.card.task-tile[data-hue="3"]{--tile:#ff2d95}
-.card.task-tile[data-hue="4"]{--tile:#00e5ff}.card.task-tile[data-hue="5"]{--tile:#00f0ff}
-.card.task-tile[data-hue="6"]{--tile:#ff5e7a}.card.task-tile[data-hue="7"]{--tile:#d4ff00}
-
-.task-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
-.drag-handle{font-size:16px;color:var(--muted);padding:4px 2px;opacity:.6}
-.add-task-btn{width:100%;padding:14px;border:1px dashed #4a5568;background:#12141c;color:var(--text);border-radius:15px;font-weight:700;margin:8px 0 12px}
-.modal-backdrop{position:fixed;inset:0;background:#000c;display:grid;place-items:end center;padding:14px;z-index:30}
-.modal{width:100%;max-width:560px;background:#161922;border:1px solid var(--line);border-radius:22px;padding:20px;max-height:90vh;overflow:auto;box-shadow:0 0 40px rgba(180,77,255,.15)}
-.modal h2{margin:0 0 15px;font-size:20px}
-.field{display:grid;gap:6px;margin:11px 0}
-.field label{font-size:12px;color:var(--muted)}
-.field input,.field select,.field textarea{width:100%;background:#0e1018;border:1px solid #2e3548;color:var(--text);padding:12px;border-radius:11px}
-.field textarea{min-height:70px;resize:vertical}
-.chore-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.chore-chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#12141c;font-size:13px;color:var(--muted);transition:all .15s}
-.chore-chip.selected{background:rgba(212,255,0,.15);border-color:var(--accent);color:var(--accent);box-shadow:0 0 12px rgba(212,255,0,.25)}
-.task{display:flex;gap:12px;align-items:flex-start}
-.check{width:26px;height:26px;flex:0 0 26px;border-radius:9px;border:2px solid #4a5568;background:transparent;display:grid;place-items:center;margin-top:1px;transition:all .15s}
-.check.done{background:var(--accent);border-color:var(--accent);color:var(--accentText);box-shadow:0 0 16px rgba(212,255,0,.5)}
-.check.done:after{content:"✓";font-weight:900;font-size:14px}
-.task-main{flex:1;min-width:0}
-.task-title{font-weight:650;font-size:15px}
-.task-title.done{text-decoration:line-through;color:var(--muted)}
-.task-meta{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:12px;margin-top:4px;flex-wrap:wrap}
-.pill{background:rgba(255,255,255,.07);border-radius:7px;padding:4px 8px;font-weight:600}
-.time{font-size:12px;color:var(--blue);font-weight:700;white-space:nowrap;text-shadow:0 0 8px rgba(0,229,255,.4)}
-.empty{padding:28px 18px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:18px}
-.week-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
-.week-row:last-child{border-bottom:0}
-.week-day{width:78px;flex-shrink:0;font-size:13px;font-weight:700}
-.week-info{flex:1;min-width:0}
-.week-info strong{display:block;font-size:14px}
-.week-info span{font-size:12px;color:var(--muted)}
-.mini-dot{width:8px;height:8px;background:var(--accent);border-radius:50%;display:inline-block;margin-right:6px;box-shadow:0 0 10px rgba(212,255,0,.7)}
-.list-item{display:flex;gap:11px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.list-item:last-child{border-bottom:0}
-.list-item input{accent-color:var(--accent);width:19px;height:19px}
-.list-item label{flex:1;font-size:14px}
-.list-item small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
-.stat .big{font-size:25px;font-weight:750;letter-spacing:-.04em}
-.stat .label{font-size:12px;color:var(--muted);margin-top:3px}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:rgba(10,11,16,.95);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:10}
-.nav-inner{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.nav-btn{background:transparent;color:var(--muted);border-radius:12px;padding:8px 2px;font-size:11px;display:flex;flex-direction:column;gap:4px;align-items:center}
-.nav-btn .ico{font-size:19px}
-.nav-btn.active{color:var(--accent);background:#1a2208;text-shadow:0 0 10px rgba(212,255,0,.4)}
-.edit-task{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:6px 8px;font-size:12px;white-space:nowrap}
-.action{background:var(--accent);color:var(--accentText);font-weight:750;border-radius:12px;padding:12px 15px;box-shadow:0 0 16px rgba(212,255,0,.35)}
-.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
-.button-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:12px}
-.hidden{display:none!important}
-.footer{color:#4a5268;text-align:center;font-size:11px;padding:18px 0}
-.sync-status{font-size:11px;color:var(--muted);text-align:right;margin-top:4px;min-height:16px}
-.sync-status.ok{color:#39ff14}.sync-status.err{color:#ff5e7a}.sync-status.busy{color:var(--blue)}
-.sync-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
-.sync-box .field{margin:8px 0}
-.chore-lines{margin-top:4px;font-size:13px;color:var(--neon-green);line-height:1.45}
-@media(min-width:600px){.wrap{padding:28px 24px}.hero h1{font-size:32px}.day-strip{gap:9px}.day{padding:13px 4px}.card{padding:18px}}
+:root{color-scheme:dark;--bg:#111318;--panel:#1a1e26;--panel2:#242b37;--line:#343d4b;--text:#f2f5fa;--muted:#9ba7b8;--blue:#85a4ff;--green:#45d6a0;--red:#ff737d;--amber:#f4c76d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial}.wrap{max-width:780px;margin:auto;padding:18px 14px 44px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{display:flex;gap:11px;align-items:center}.logo{width:43px;height:43px;border-radius:14px;background:var(--blue);color:#111827;display:grid;place-items:center;font-size:25px;font-weight:900}.brand h1{font-size:20px;margin:0}.brand p{font-size:12px;color:var(--muted);margin:2px 0}.pill{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:7px 10px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:13px 0}.panel h2{font-size:16px;margin:0 0 12px}.muted,.small{color:var(--muted)}.small{font-size:12px}.btn{border:0;border-radius:12px;padding:12px 14px;font:700 14px system-ui;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:7px}.btn:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--blue);color:#111827}.success{background:var(--green);color:#071a13}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.danger{background:#51272e;color:#ffd9dc}.wide{width:100%}.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.field,select{width:100%;background:#10141b;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:12px;font:inherit}.field:focus,select:focus{outline:1px solid var(--blue)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel2);padding:11px;border-radius:12px}.stat b{font-size:23px;display:block}.stat span{font-size:11px;color:var(--muted)}.progress{height:8px;border-radius:20px;background:#303744;overflow:hidden;margin:12px 0 5px}.progress i{display:block;height:100%;background:var(--green);width:0}.camera{position:relative;aspect-ratio:4/3;background:#080a0e;border-radius:14px;overflow:hidden;display:grid;place-items:center}.camera video{width:100%;height:100%;object-fit:cover;transform:scale(var(--camera-zoom,1));transform-origin:center center}.placeholder{position:absolute;text-align:center;color:#ccd3df;padding:20px}.frame{position:absolute;inset:7% 6% 7%;border:2px solid var(--green);border-radius:10px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.18)}.frame span{position:absolute;left:0;right:0;top:-25px;text-align:center;color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 4px #000}.setup-head{justify-content:space-between}.compact-btn{padding:7px 10px;font-size:12px}.setup-panel.collapsed{padding:11px 14px}.setup-panel.collapsed #configFields{display:none}.setup-panel.collapsed #connectionInfo{margin-top:5px!important}.scan-hint{font-size:12px;color:var(--muted)}.found{margin-top:13px;background:#14271f;border:1px solid #36785f;border-radius:14px;padding:14px}.article{font-size:25px;font-weight:850;letter-spacing:.4px}.name{color:#d7e6dd;margin:4px 0}.qty{display:flex;justify-content:space-between;align-items:center;margin:12px 0}.qty b{font-size:36px;color:var(--green)}.hidden{display:none!important}.notice{padding:11px;border-radius:11px;background:#292719;color:#f4d990;font-size:13px;margin-top:10px}.error{background:#321f24;color:#ffb6bd}.list{max-height:300px;overflow:auto}.item{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.item:last-child{border:0}.item small{display:block;color:var(--muted);font-size:11px}.tag{font-size:10px;border-radius:30px;padding:4px 7px;background:#273247;color:#b9c9ff;white-space:nowrap}.tag.warn{background:#39301b;color:#f4d990}.tag.good{background:#17382b;color:#9be7c2}.checkrow{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)}.checkrow input{width:18px;height:18px;accent-color:var(--green);margin-top:2px}.foot{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}.hidden{display:none!important}@media(max-width:600px){.wrap{padding:10px 9px calc(28px + env(safe-area-inset-bottom))}.top{align-items:flex-start;margin-bottom:10px}.brand{gap:8px}.logo{width:38px;height:38px;border-radius:12px}.brand h1{font-size:17px}.brand p{font-size:11px}.pill{font-size:10px;padding:6px 8px}.panel{padding:12px;border-radius:14px;margin:9px 0}.panel h2{font-size:15px}.row{gap:7px}.row:not(.setup-head){flex-wrap:wrap}.row:not(.setup-head)>.btn{flex:1 1 auto}.field,select{min-width:0;font-size:16px}.grid{gap:6px}.stat{padding:8px}.stat b{font-size:20px}.stat span{font-size:10px}.camera{aspect-ratio:1/1;max-height:62vh}.frame{inset:7% 5% 7%}.article{font-size:22px}.qty b{font-size:32px}.found{padding:12px}.found .btn{min-height:54px;font-size:19px!important}.list{max-height:240px}.checkrow{gap:7px}.checkrow span{overflow-wrap:anywhere}.camera-actions{display:block}.zoom-control{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 11px;background:#10141b;border:1px solid var(--line);border-radius:11px}.zoom-control input{flex:1;min-width:0;accent-color:var(--green)}.zoom-control b{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}.camera-actions .btn{width:100%;min-height:46px}.setup-head{flex-wrap:wrap}.setup-head .row{flex-wrap:nowrap}.setup-panel .row .btn{font-size:12px;padding:10px}.notice{font-size:12px}}@media(max-width:360px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.stat span{font-size:9px}.top{gap:6px}.pill{max-width:110px;text-align:center}}
 </style>
 </head>
-<body>
-<div class="wrap">
-<header class="top"><div><div class="eyebrow">Личный планер</div><div class="brand">Мой ритм<span style="color:var(--accent)">.</span></div></div><div class="date" id="todayLabel"></div></header>
-<section class="hero"><div class="eyebrow" id="heroEyebrow">ПЛАН НА СЕГОДНЯ</div><h1 id="heroTitle">Спокойный ритм,<br>без гонки.</h1><p id="heroText">Одно главное дело — уже хороший день.</p><div class="hero-row"><div class="progress"><span id="progressBar"></span></div><div class="progress-label" id="progressLabel">0 из 0 дел</div></div></section>
-<div id="mainCounters" class="counters"></div>
-<div class="tabs" id="dayTabs"><button class="tab active" data-filter="all">Все</button><button class="tab" data-filter="hobby">Хобби</button><button class="tab" data-filter="home">Дом</button><button class="tab" data-filter="family">Семья</button></div>
-<main id="main"></main><div class="footer">Твои планы · синхронизация с облаком</div>
-</div>
-<div id="modalRoot"></div>
-<nav class="bottom-nav"><div class="nav-inner">
-<button class="nav-btn active" data-page="today"><span class="ico">◷</span>Сегодня</button>
-<button class="nav-btn" data-page="week"><span class="ico">▦</span>Неделя</button>
-<button class="nav-btn" data-page="habits"><span class="ico">✓</span>Чек-листы</button>
-<button class="nav-btn" data-page="stats"><span class="ico">↗</span>Прогресс</button>
-</div></nav>
+<body><div class="wrap">
+<header class="top"><div class="brand"><div class="logo">＋</div><div><h1>Мой склад</h1><p>Инвентаризация через Ozon API</p></div></div><div class="pill" id="status">Не подключено</div></header>
+<section class="panel setup-panel" id="setupPanel"><div class="row setup-head"><h2 style="margin:0">Подключение</h2><div class="row"><button class="btn secondary compact-btn hidden" id="testConnectionCompact">Проверить</button><button class="btn secondary compact-btn hidden" id="editConfig">Изменить</button></div></div><div id="configFields"><p class="small">Укажи адрес Cloudflare Worker и пароль приложения. Client-Id и Api-Key Ozon здесь вводить не нужно — они хранятся только в Cloudflare.</p><label class="small">URL Cloudflare Worker</label><input class="field" id="workerUrl" placeholder="https://ozon-inventory-api.ТВОЙ-АККАУНТ.workers.dev" style="margin:5px 0 10px"><label class="small">Пароль приложения (APP_TOKEN)</label><input class="field" id="appToken" type="password" placeholder="Пароль, который задашь в Cloudflare" style="margin:5px 0 10px"><div class="row"><button class="btn primary" id="saveConfig">Сохранить подключение</button><button class="btn secondary" id="testConnection">Проверить</button></div></div><div id="connectionInfo" class="small" style="margin-top:9px">Сначала настрой Worker по инструкции в README.</div></section>
+<main id="app" class="hidden">
+<section class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Каталог Ozon</h2><span class="tag" id="catalogTag">Не загружен</span></div><p class="small">Получаем товары и актуальные резервы с твоего FBS-склада.</p><button class="btn primary wide" id="loadCatalog">↻ Обновить каталог из Ozon</button><div id="warehouseWrap" class="hidden" style="margin-top:12px"><label class="small">Склад для пересчёта</label><select id="warehouseSelect" style="margin-top:5px"></select></div><div id="catalogInfo" class="small" style="margin-top:9px"></div></section>
+<section class="panel"><div class="grid"><div class="stat"><b id="total">0</b><span>товаров</span></div><div class="stat"><b id="counted">0</b><span>пересчитано</span></div><div class="stat"><b id="pieces">0</b><span>штук</span></div></div><div class="progress"><i id="progressBar"></i></div><div class="small" id="progressText">Загрузи каталог Ozon</div></section>
+<section class="panel" id="scanPanel"><h2>Сканирование этикетки</h2><div class="camera"><video id="video" autoplay playsinline muted class="hidden"></video><div class="placeholder" id="placeholder"><div style="font-size:38px">▣</div><b>Камера выключена</b><div class="small">Покажи этикетку целиком, чтобы были видны название и артикул</div></div><div class="frame hidden" id="frame"><span>Помести сюда этикетку целиком</span></div></div><div class="row camera-actions" style="margin-top:10px"><button class="btn primary wide" id="cameraBtn">Включить камеру</button></div><div class="zoom-control"><label for="zoomRange" class="small">Зум</label><input id="zoomRange" type="range" min="1" max="4" step="0.1" value="1" disabled><b id="zoomValue">1.0×</b></div><div class="small" id="zoomInfo">Увеличение станет доступно после включения камеры.</div><div class="small" id="ocrInfo" style="margin-top:8px">Автосканирование всей этикетки: ищем артикул и сверяем его с несколькими словами названия и цветом.</div><div class="small" id="ocrDebug" style="margin-top:6px;padding:8px 10px;border-radius:9px;background:#10141b;color:#b9c4d4;white-space:pre-wrap;overflow-wrap:anywhere">Последний результат распознавания появится здесь.</div><div class="row" style="margin-top:12px"><input class="field" id="manual" placeholder="Артикул, например 21242-4-1"><button class="btn secondary" id="find">Найти</button></div><div id="match" class="found hidden"><div class="small" style="color:#9bd9bd">ТОВАР НАЙДЕН В OZON</div><div class="article" id="matchArticle"></div><div class="name" id="matchName"></div><div class="small" id="matchStock"></div><div class="qty"><span>Пересчитано</span><b id="matchQty">0</b></div><button class="btn success wide" id="plus" style="font-size:20px;padding:16px">＋ 1 · учесть и дальше</button></div><div id="notFound" class="notice error hidden"></div></section>
+<section class="panel"><h2>Поиск товара</h2><input class="field" id="search" placeholder="Поиск по артикулу или названию"><div id="searchResults" class="list"></div></section>
+<section class="panel"><h2>Последние пересчитанные</h2><div id="recent" class="list small">Пока ничего не отсканировано</div></section>
+<section class="panel"><h2>Проверка перед отправкой</h2><p class="small">Все непросканированные товары будут предложены к обнулению. Можно снять галочку с товара, если его остаток нужно оставить без изменений.</p><button class="btn secondary wide" id="reviewBtn">Проверить остатки</button><div id="review" class="hidden" style="margin-top:13px"><div class="grid"><div class="stat"><b id="reviewCounted">0</b><span>с количеством</span></div><div class="stat"><b id="reviewZero">0</b><span>в 0</span></div><div class="stat"><b id="reviewSkip">0</b><span>без изменений</span></div></div><div class="row" style="margin:12px 0"><button class="btn secondary" id="selectAllZero">Обнулить все пропущенные</button><button class="btn secondary" id="clearZero">Не обнулять пропущенные</button></div><h3 style="font-size:14px">Непросканированные товары</h3><div id="missingList" class="list"></div><h3 style="font-size:14px;margin-top:15px">Пересчитанные товары</h3><div id="countedList" class="list"></div><div class="notice">Важно: перед отправкой Worker повторно проверит актуальные резервы в Ozon. Если на товаре есть резерв, он будет вычтен из физического количества при передаче доступного остатка. Зарезервированные единицы Ozon не позволяет обнулить этим методом.</div><button class="btn success wide" id="sendBtn" style="margin-top:13px">Отправить подтверждённые остатки в Ozon</button><div id="sendResult" class="small" style="margin-top:10px"></div></div></section>
+<section class="panel"><h2>Резервная копия</h2><div class="row"><button class="btn secondary" id="backup">Скачать копию</button><label class="btn secondary" for="restore">Восстановить копию</label><button class="btn danger" id="reset">Начать новый пересчёт</button><input id="restore" type="file" accept=".json,application/json" hidden></div><p class="small">Прогресс хранится в браузере этого устройства. Для переноса на другое устройство используй резервную копию.</p></section>
+</main><div class="foot">API-ключи Ozon не передаются в браузер. Запись остатков выполняется только после ручного подтверждения.</div></div>
+<canvas id="canvas" class="hidden"></canvas><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const DAYS=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
-const SHORT=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
-const SYNC_URL='https://moiritm-sync.rdp21242.workers.dev';
-const schedule={
-0:{title:'Дом, аквариум и личное время',text:'Спокойно подготовься к новой неделе.',tasks:[
-['09:00','Завтрак и спокойное утро','home','Без спешки'],['10:00','Уборка, стирка и покупки','home','Основные домашние дела'],['12:00','Обед и отдых','family','Пауза между делами'],['13:00','Обслуживание аквариума','home','Ориентир: 60–90 минут'],['14:30','Баскетбол · броски','sport','30 минут на свежем воздухе'],['15:00','Свободное хобби','hobby','3D-печать, гитара или коктейли'],['17:00','Подготовиться к понедельнику','home','Коротко проверить планы'],['19:30','Прогулка с собакой','family','Ориентир — 20–30 минут']]},
-1:{title:'Бассейн и день для семьи',text:'До 18:00 — семья и совместные планы. Никаких обязательных проектов.',tasks:[
-['Утро','Бассейн с женой','family','Главный план дня'],['После бассейна','Время вместе','family','Завтрак, прогулка, поездки или отдых'],['До 18:00','Семейные дела и отдых','family','Личные проекты не планируем'],['После 18:00','Свободный вечер','rest','Хобби — только если хочется']]},
-2:{title:'3D-печать и Ozon',text:'Продвинь магазин одним конкретным шагом.',tasks:[
-['17:00','Перекус и переключение','rest','20 минут после работы'],['17:15','Домашние дела','home','Одно или несколько дел из списка'],['17:30','3D-печать и Ozon','hobby','Карточка товара, заказ, модель или себестоимость'],['19:00','Закончить дела и подготовиться','home','Сохранить результат, убрать место'],['19:30','Прогулка с собакой','family','Обычно вместе с женой · 20–30 минут']]},
-3:{title:'Баскетбол и свободный вечер',text:'Короткая тренировка рядом с домом — без долгой подготовки.',tasks:[
-['17:00','Перекус и переключение','rest','После работы'],['17:15','Домашние дела','home','Одно или несколько дел из списка'],['17:30','Баскетбол · броски','sport','5 минут разминки, 20 минут бросков, 5 минут штрафных'],['18:00','Гитара или свободное время','hobby','По желанию, без обязательств'],['19:30','Прогулка с собакой','family','Ориентир — 20–30 минут']]},
-4:{title:'Home Assistant',text:'Одна техническая задача за сессию. Скалодром пока остаётся резервом.',tasks:[
-['17:00','Перекус и переключение','rest','После работы'],['17:15','Домашние дела','home','Одно или несколько дел из списка'],['17:30','Home Assistant','hobby','Одна автоматизация, интеграция или настройка'],['19:00','Завершить занятие','home','Записать следующий шаг'],['19:30','Прогулка с собакой','family','Ориентир — 20–30 минут']]},
-5:{title:'Гитара и лёгкие дела',text:'Не превращай пятницу в ещё один рабочий день.',tasks:[
-['17:00','Перекус и переключение','rest','После работы'],['17:15','Домашние дела','home','Одно или несколько дел из списка'],['17:30','Гитара','hobby','20–30 минут практики'],['18:00','Свободное время или мелкие дела','home','Только если есть силы'],['19:30','Прогулка с собакой','family','Ориентир — 20–30 минут']]},
-6:{title:'Рабочий день и лёгкий вечер',text:'После работы — отдых. Баскетбол только если есть силы.',tasks:[
-['17:00','Перекус и переключение','rest','После работы'],['17:15','Домашние дела','home','Одно или несколько дел из списка'],['17:30','Баскетбол · по желанию','sport','30 минут, если погода и силы позволяют'],['18:15','Свободный вечер','rest','Необязательное хобби — по настроению'],['19:30','Прогулка с собакой','family','Ориентир — 20–30 минут']]}
-};
-try{
-  const savedSchedule=JSON.parse(localStorage.getItem('moiritm_custom_schedule_v1')||'null');
-  if(savedSchedule){Object.keys(schedule).forEach(k=>{if(savedSchedule[k]&&Array.isArray(savedSchedule[k].tasks))schedule[k]=savedSchedule[k]})}
-}catch(e){}
-(function ensureHomeTasks(){
-  for(let d=2;d<=6;d++){
-    const tasks=schedule[d].tasks;
-    const hasHome=tasks.some(t=>t[1]==='Домашние дела');
-    if(!hasHome){
-      const snackIdx=tasks.findIndex(t=>String(t[1]).toLowerCase().includes('перекус'));
-      const insertAt=snackIdx>=0?snackIdx+1:1;
-      tasks.splice(insertAt,0,['17:15','Домашние дела','home','Одно или несколько дел из списка']);
-    }
+(()=>{
+const $=id=>document.getElementById(id), CONFIG='ozonInvApiConfig_v1', STORE='ozonInvApiSession_v1', CATALOG_CACHE='ozonInvCatalogCache_v2';
+let workerUrl='',appToken='',products=[],warehouses=[],warehouseId='',counts=new Map(),countedSet=new Set(),zeroSelected=new Set(),zeroSelectionInitialized=false,current=null,stream=null,ocrWorker=null,busy=false,recent=[],scanTimer=null,scanPaused=false,digitalZoom=1,nativeZoom=null,nativeZoomMin=1,nativeZoomMax=1;
+const norm=s=>String(s??'').trim().replace(/\s+/g,'').toUpperCase();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const selectedWarehouse=()=>warehouses.find(w=>String(w.warehouse_id)===String(warehouseId));
+function setStatus(t){$('status').textContent=t;}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify({products,warehouses,warehouseId,counts:[...counts],counted:[...countedSet],zeroSelected:[...zeroSelected],zeroSelectionInitialized,recent}));}catch(e){$('catalogInfo').textContent='Не удалось сохранить прогресс. Скачай резервную копию.';}}
+function stats(){const n=countedSet.size,p=[...counts.values()].reduce((a,b)=>a+b,0);$('total').textContent=products.length;$('counted').textContent=n;$('pieces').textContent=p;$('progressBar').style.width=(products.length?n/products.length*100:0)+'%';$('progressText').textContent=`Пересчитано ${n} из ${products.length} товаров`;$('recent').innerHTML=recent.length?recent.slice(0,25).map(x=>`<div class="item"><div><b>${esc(x.offer_id)}</b><small>${esc(x.name)}</small></div><b>× ${x.qty}</b></div>`).join(''):'Пока ничего не отсканировано';}
+async function api(path,method='GET',body){
+  if(!workerUrl||!appToken)throw new Error('Сначала сохрани URL Worker и пароль приложения.');
+  const url=workerUrl.replace(/\/$/,'')+path;
+  const retryable=(path==='/api/health'||path==='/api/catalog');
+  const attempts=retryable?3:1;
+  let lastError;
+  for(let attempt=0;attempt<attempts;attempt++){
+    const controller=new AbortController();
+    const timeoutMs=path==='/api/catalog'?90000:25000;
+    const timer=setTimeout(()=>controller.abort(),timeoutMs);
+    try{
+      const headers={'X-App-Token':appToken};
+      if(body!==undefined)headers['Content-Type']='application/json';
+      const r=await fetch(url,{method,headers,body:body!==undefined?JSON.stringify(body):undefined,signal:controller.signal,cache:'no-store',mode:'cors',credentials:'omit'});
+      const raw=await r.text();
+      let d;
+      try{d=raw?JSON.parse(raw):{};}catch(parseError){
+        const preview=String(raw||'').slice(0,260).replace(/\s+/g,' ');
+        throw new Error(`Worker вернул некорректный JSON (HTTP ${r.status}, ${raw.length} байт). Ответ: ${preview||'пустой ответ'}`);
+      }
+      if(!r.ok)throw new Error(d.error||`HTTP ${r.status}`);
+      if(d.error)throw new Error(d.error);
+      return d;
+    }catch(e){
+      lastError=e;
+      const networkFailure=e instanceof TypeError||e.name==='AbortError';
+      if(!retryable||!networkFailure||attempt===attempts-1){
+        if(e.name==='AbortError')throw new Error(path==='/api/catalog'?'Worker не успел загрузить каталог за 90 секунд. Попробуй ещё раз.':'Истекло время ожидания ответа Worker.');
+        if(e instanceof TypeError)throw new Error('Safari не смог завершить сетевой запрос к Worker. Повторные попытки не помогли.');
+        throw e;
+      }
+      await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+    }finally{clearTimeout(timer);}
   }
-})();
-const habitGroups=[
-{title:'Дом и быт',items:[['Покупки и подготовка еды','В воскресенье или по пути домой'],['Уборка и стирка','Основной блок — воскресенье'],['Обслуживание аквариума','Воскресенье · 60–90 минут']]},
-{title:'Хобби',items:[['Продвинул 3D-печать / Ozon','Одна конкретная задача'],['Занялся Home Assistant или скалодромом','Скалодром пока резервный слот'],['Гитара 2–3 раза','По 20–30 минут'],['Баскетбол хотя бы 2 раза','Короткие блоки по 30 минут'],['Коктейли или другое хобби','Один свободный блок по желанию']]},
-{title:'Баланс',items:[['Провёл время с женой и семьёй','Понедельник до 18:00 — семейное время'],['Оставил время для отдыха','Не нужно заполнять каждое окно'],['Не жертвовал сном','Ориентир — лечь около 23:00']]}
-];
-let page='today',filter='all',selectedDay=new Date().getDay();
-const storeKey='moiritm_planner_v1';
-const pwdKey='moiritm_sync_password';
-const choresKey='moiritm_home_chores_v1';
-const dayChoresKey='moiritm_day_chores_v1';
-const defaultChores=['Прибить полку','Разобрать вещи в кладовке','Протереть полки','Починить кран','Разобрать почту'];
-function loadChores(){try{const c=JSON.parse(localStorage.getItem(choresKey)||'null');return Array.isArray(c)&&c.length?c:defaultChores.slice()}catch(e){return defaultChores.slice()}}
-let homeChores=loadChores();
-function saveChores(){try{localStorage.setItem(choresKey,JSON.stringify(homeChores))}catch(e){}}
-// Per-day selected chores: { "YYYY-MM-DD": ["chore1","chore2"] }
-function loadDayChores(){try{return JSON.parse(localStorage.getItem(dayChoresKey)||'{}')||{}}catch(e){return {}}}
-let dayChores=loadDayChores();
-function saveDayChores(){try{localStorage.setItem(dayChoresKey,JSON.stringify(dayChores))}catch(e){}}
-function getSelectedChores(day){
-  const key=dateKey(day);
-  if(dayChores[key]&&Array.isArray(dayChores[key])&&dayChores[key].length)return dayChores[key];
-  return [];
+  throw lastError||new Error('Не удалось связаться с Worker.');
 }
-function setSelectedChores(day,list){
-  const key=dateKey(day);
-  dayChores[key]=list;
-  saveDayChores();
+function collapseConfig(){ $('setupPanel').classList.add('collapsed');$('editConfig').classList.remove('hidden');$('testConnectionCompact').classList.remove('hidden'); }
+function expandConfig(){ $('setupPanel').classList.remove('collapsed');$('editConfig').classList.add('hidden');$('testConnectionCompact').classList.add('hidden'); }
+function saveConfig(){workerUrl=$('workerUrl').value.trim();appToken=$('appToken').value.trim();if(!/^https:\/\//i.test(workerUrl)||!appToken){$('connectionInfo').textContent='Укажи HTTPS-адрес Worker и пароль APP_TOKEN.';return false;}localStorage.setItem(CONFIG,JSON.stringify({workerUrl,appToken}));$('connectionInfo').textContent='Настройки подключения сохранены.';collapseConfig();return true;}
+async function testConnection(){try{if(!$('setupPanel').classList.contains('collapsed')&&!saveConfig())return;const d=await api('/api/health');$('connectionInfo').textContent=d.ok?'Соединение с Worker установлено.':'Worker ответил неожиданно.';setStatus('Worker подключён');$('app').classList.remove('hidden');collapseConfig();}catch(e){$('connectionInfo').textContent='Ошибка подключения: '+e.message;setStatus('Ошибка API');expandConfig();}}
+function findProduct(raw){const key=norm(raw);return products.find(p=>norm(p.offer_id)===key)||null;}
+function showMatch(p){clearTimeout(scanTimer);scanTimer=null;scanPaused=true;current=p;$('matchArticle').textContent=p.offer_id;$('matchName').textContent=p.name;$('matchQty').textContent=counts.get(p.offer_id)||0;const st=(p.warehouse_stocks||{})[String(warehouseId)]||{present:0,reserved:0,free_stock:0};$('matchStock').textContent=`Сейчас в Ozon: ${st.present} шт. · резерв: ${st.reserved} шт.`;$('match').classList.remove('hidden');$('notFound').classList.add('hidden');$('manual').value=p.offer_id;$('match').scrollIntoView({behavior:'smooth',block:'nearest'});}
+function lookup(raw){if(!products.length){$('notFound').textContent='Сначала загрузи каталог Ozon.';$('notFound').classList.remove('hidden');return;}const p=findProduct(raw);if(!p){$('match').classList.add('hidden');$('notFound').textContent=`Артикул «${raw}» не найден в каталоге Ozon. Проверь распознавание или введи артикул вручную.`;$('notFound').classList.remove('hidden');return;}showMatch(p);}
+function addOne(){if(!current)return;const id=current.offer_id;counts.set(id,(counts.get(id)||0)+1);countedSet.add(id);zeroSelected.delete(id);recent.unshift({offer_id:id,name:current.name,qty:counts.get(id)});current=null;scanPaused=false;$('match').classList.add('hidden');$('notFound').classList.add('hidden');$('manual').value='';$('review').classList.add('hidden');$('ocrDebug').textContent=`Последний товар: ${id} · учтено ${counts.get(id)} шт.
+Ожидаю следующую этикетку…`;$('ocrInfo').textContent='Остаток отмечен. Перемести в рамку следующую этикетку — сканирование продолжится автоматически.';stats();persist();if(stream)scheduleScan(1000);}
+function renderSearch(){const q=norm($('search').value);if(!q){$('searchResults').innerHTML='';return;}const hits=products.filter(p=>norm(p.offer_id).includes(q)||norm(p.name).includes(q)).slice(0,40);$('searchResults').innerHTML=hits.length?hits.map(p=>`<div class="item" data-id="${esc(p.offer_id)}"><div><b>${esc(p.offer_id)}</b><small>${esc(p.name)}</small></div><div style="text-align:right"><b>${counts.get(p.offer_id)||0}</b><small>пересчитано</small></div></div>`).join(''):'<div class="small" style="padding:10px">Ничего не найдено</div>';$('searchResults').querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>showMatch(findProduct(el.dataset.id))));}
+async function loadCatalog(){try{$('loadCatalog').disabled=true;$('catalogInfo').textContent='Запрашиваю каталог…';const started=performance.now();const d=await api('/api/catalog','POST',{});const clientMs=Math.round(performance.now()-started);products=d.products||[];warehouses=d.warehouses||[];if(typeof rebuildVocab==='function')rebuildVocab();if(!products.length){const diag=d.diagnostics?` Диагностика: список Ozon — ${d.diagnostics.product_count??'н/д'}, склады — ${d.diagnostics.warehouse_count??'н/д'}, остатки — ${d.diagnostics.stock_count??'н/д'}.`:' Worker не передал диагностические данные.';throw new Error('Worker ответил, но каталог товаров пуст.'+diag+' Это не ошибка распознавания на iPhone.');}if(!warehouses.length)throw new Error('Ozon не вернул склады FBS.');const fbs=warehouses.filter(w=>!w.is_rfbs);const choices=fbs.length?fbs:warehouses;if(!warehouseId||!choices.some(w=>String(w.warehouse_id)===String(warehouseId)))warehouseId=String(choices[0].warehouse_id);$('warehouseSelect').innerHTML=choices.map(w=>`<option value="${w.warehouse_id}">${esc(w.name)} · ID ${w.warehouse_id}</option>`).join('');$('warehouseSelect').value=warehouseId;$('warehouseWrap').classList.toggle('hidden',choices.length<2);$('catalogTag').textContent=products.length+' товаров';$('catalogInfo').textContent=`Получено ${products.length} товаров за ${(clientMs/1000).toFixed(1)} с. Кэш Worker: ${d.diagnostics?.cache||'нет данных'}. Этапы Ozon: склады ${d.diagnostics?.stages?.warehouses_ms??'—'} мс, товары ${d.diagnostics?.stages?.products_ms??'—'} мс, остатки ${d.diagnostics?.stages?.stocks_ms??'—'} мс. Склад: ${selectedWarehouse()?.name||warehouseId}.`;localStorage.setItem(CATALOG_CACHE,JSON.stringify({at:Date.now(),products,warehouses,warehouseId}));if(!countedSet.size){counts=new Map();countedSet=new Set();}stats();persist();setStatus('Каталог загружен');$('app').classList.remove('hidden');}catch(e){$('catalogInfo').textContent='Ошибка загрузки: '+e.message;setStatus('Ошибка API');}finally{$('loadCatalog').disabled=false;}}
+async function startCamera(){scanPaused=!!current;if(!navigator.mediaDevices?.getUserMedia){$('ocrInfo').textContent='Камера недоступна. Открой сайт по HTTPS или введи артикул вручную.';return;}try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},focusMode:{ideal:'continuous'}},audio:false});$('video').srcObject=stream;await $('video').play();$('video').classList.remove('hidden');$('placeholder').classList.add('hidden');$('frame').classList.remove('hidden');$('cameraBtn').textContent='Выключить камеру';const track=stream.getVideoTracks()[0],caps=track.getCapabilities?track.getCapabilities():{};nativeZoom=(caps.zoom&&Number.isFinite(caps.zoom.min)&&Number.isFinite(caps.zoom.max))?track:null;nativeZoomMin=nativeZoom?caps.zoom.min:1;nativeZoomMax=nativeZoom?caps.zoom.max:1;const range=$('zoomRange');range.disabled=false;range.min='1';range.max=String(Math.max(1,Math.min(4,nativeZoom?nativeZoomMax:4)));range.value='1';digitalZoom=1;$('video').style.setProperty('--camera-zoom','1');$('zoomValue').textContent='1.0×';$('zoomInfo').textContent=nativeZoom?'Доступен зум камеры iPhone.':'Цифровое увеличение: изображение приблизится программно.';await setCameraZoom(1);$('ocrInfo').textContent='Сканирование включено. Покажи этикетку целиком: название, артикул и последнее слово с цветом.';scheduleScan(500);}catch(e){$('ocrInfo').textContent='Не удалось включить камеру: '+e.message;}}
+async function setCameraZoom(value){const z=Math.max(1,Math.min(4,Number(value)||1));digitalZoom=z;$('zoomValue').textContent=z.toFixed(1)+'×';if(nativeZoom){const applied=Math.max(nativeZoomMin,Math.min(nativeZoomMax,nativeZoomMin+(z-1)*(nativeZoomMax-nativeZoomMin)/3));try{await nativeZoom.applyConstraints({advanced:[{zoom:applied}]});$('video').style.setProperty('--camera-zoom','1');$('zoomInfo').textContent='Используется аппаратный зум камеры.';return;}catch(e){nativeZoom=null;}}$('video').style.setProperty('--camera-zoom',String(z));$('zoomInfo').textContent='Используется цифровой зум. Для чёткости поднеси телефон так, чтобы цифры были резкими.';}
+function stopCamera(){clearTimeout(scanTimer);scanTimer=null;scanPaused=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}$('video').srcObject=null;$('video').classList.add('hidden');$('placeholder').classList.remove('hidden');$('frame').classList.add('hidden');$('cameraBtn').textContent='Включить камеру';$('zoomRange').disabled=true;$('zoomInfo').textContent='Увеличение станет доступно после включения камеры.';nativeZoom=null;$('ocrInfo').textContent='Камера выключена.';}
+function scheduleScan(delay=850){clearTimeout(scanTimer);scanTimer=null;if(stream&&!current&&!scanPaused)scanTimer=setTimeout(()=>{scanTimer=null;recognize(true);},delay);}
+function normalizeOcr(s){
+ return String(s||'').toUpperCase()
+  .replace(/[ОOQОо]/g,'0')
+  .replace(/[ЗЗз]/g,'3')
+  .replace(/[IL|Ііl]/g,'1')
+  .replace(/[ББбG]/g,'6')
+  .replace(/[ＳSs]/g,'5')
+  .replace(/[ВВв]/g,'8')
+  .replace(/[^A-ZА-ЯЁ0-9\-]/g,'');
 }
-function load(){try{return JSON.parse(localStorage.getItem(storeKey))||{checks:{},habits:{},completedChores:{}}}catch(e){return {checks:{},habits:{},completedChores:{}}}}
-let state=load();
-if(!state.completedChores||typeof state.completedChores!=='object')state.completedChores={};
-function currentWeekKey(){
-  const d=new Date(); const day=(d.getDay()+6)%7;
-  d.setDate(d.getDate()-day); d.setHours(12,0,0,0);
-  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function tokenOcr(s){
+ return String(s||'').toLowerCase()
+  .replace(/ё/g,'е')
+  .replace(/[^а-я0-9\-]+/gi,' ')
+  .trim()
+  .split(/\s+/)
+  .filter(x=>x.length>=2);
 }
-if(state.habitWeek!==currentWeekKey()){state.habits={};state.habitWeek=currentWeekKey();try{localStorage.setItem(storeKey,JSON.stringify(state))}catch(e){}}
-function save(){try{localStorage.setItem(storeKey,JSON.stringify(state))}catch(e){} scheduleSync()}
-function dateKey(day=selectedDay){const d=new Date();d.setDate(d.getDate()+((day-d.getDay()+7)%7));return d.toISOString().slice(0,10)}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function taskId(day,i){return dateKey(day)+'_'+i}
-function hueForTask(t,i){return (String(t[1]).length*3+i*5)%8}
-function taskCard(t,i,day){
- let id=taskId(day,i),done=!!state.checks[id],cat=t[2]||'rest';
- let title=t[1];
- let choreExtra='';
- if(title==='Домашние дела'){
-   const selected=getSelectedChores(day);
-   if(selected.length){
-     title='Домашние дела';
-     choreExtra=`<div class="chore-lines">${selected.map(c=>'• '+esc(c)).join('<br>')}</div>`;
-   }else{
-     title='Домашние дела';
-     choreExtra=`<div class="chore-lines" style="color:var(--muted)">Нажми «Выбрать дела»</div>`;
+// Лёгкое расстояние Левенштейна (достаточно для коротких слов этикеток)
+function editDist(a,b){
+ if(a===b)return 0;
+ if(!a||!b)return 99;
+ if(Math.abs(a.length-b.length)>2)return 99;
+ const m=a.length,n=b.length;
+ if(m*n>120){ // для длинных — быстрый approx
+  let d=0,i=0,j=0;
+  while(i<m&&j<n){if(a[i]===b[j]){i++;j++;}else{d++;if(d>2)return 99;if(m-i>=n-j)i++;else j++;}}
+  return d+(m-i)+(n-j);
+ }
+ const dp=new Array(n+1);
+ for(let j=0;j<=n;j++)dp[j]=j;
+ for(let i=1;i<=m;i++){
+  let prev=dp[0];dp[0]=i;
+  for(let j=1;j<=n;j++){
+   const tmp=dp[j];
+   dp[j]=a[i-1]===b[j-1]?prev:1+Math.min(prev,dp[j],dp[j-1]);
+   prev=tmp;
+  }
+ }
+ return dp[n];
+}
+function wordHit(a,b){
+ if(!a||!b)return false;
+ a=a.toLowerCase();b=b.toLowerCase();
+ if(a===b)return true;
+ // короткие слова (цвета) — только точное или 1 ошибка при длине ≥4
+ if(a.length<=3||b.length<=3)return a===b;
+ if(a.includes(b)||b.includes(a))return Math.min(a.length,b.length)>=4;
+ return editDist(a,b)<=(Math.min(a.length,b.length)>=6?2:1);
+}
+function articleSuffixes(text){
+ const raw=String(text||'').toUpperCase()
+  .replace(/[ОOQОо]/g,'0')
+  .replace(/[ЗЗз]/g,'3')
+  .replace(/[IL|Ііl]/g,'1')
+  .replace(/[ББбG]/g,'6')
+  .replace(/[ＳSs]/g,'5')
+  .replace(/[ВВв]/g,'8')
+  .replace(/[^0-9A-Z\- ]/g,' ');
+ const out=new Set();
+ // Основной паттерн: 21242 + суффикс (с типичными OCR-искажениями префикса)
+ const patterns=[
+  /(?:21242|2[1I]242|21[2Z]42|212[4A]2|2I242|2l242)[\s\-]*([0-9]{1,6})(?:[\s\-]+([0-9]{1,5}))?/g,
+  /21242[\s\-]*([0-9]{2,8})/g
+ ];
+ for(const re of patterns){
+  re.lastIndex=0;
+  for(const m of raw.matchAll(re)){
+   let s=(m[1]||'')+(m[2]||'');
+   s=s.replace(/[ОO]/g,'0').replace(/[ЗЗ]/g,'3').replace(/[IL|]/g,'1');
+   if(/^\d{1,10}$/.test(s))out.add(s);
+  }
+ }
+ return [...out];
+}
+function productArticleSuffix(offerId){
+ const m=String(offerId||'').match(/^21242[\s\-]*([0-9]+)(?:[\s\-]+([0-9]+))?/i);
+ return m?(m[1]||'')+(m[2]||''):'';
+}
+
+// Словарь из каталога — чтобы OCR «знал» реальные слова
+let vocabFirst=new Set(),vocabColor=new Set(),vocabMiddle=new Set(),vocabAll=new Set(),vocabSuffix=new Set();
+function rebuildVocab(){
+ vocabFirst=new Set();vocabColor=new Set();vocabMiddle=new Set();vocabAll=new Set();vocabSuffix=new Set();
+ const stop=new Set(['для','или','шт','комплект','набор','товар','новый','новая','новое','пластик','артикул','код','озон']);
+ for(const p of products){
+  const suf=productArticleSuffix(p.offer_id);
+  if(suf)vocabSuffix.add(suf);
+  const words=tokenOcr(p.name||'');
+  if(!words.length)continue;
+  vocabFirst.add(words[0]);
+  vocabColor.add(words[words.length-1]);
+  for(const w of words){
+   vocabAll.add(w);
+   if(w!==words[0]&&w!==words[words.length-1]&&!stop.has(w)&&w.length>=3)vocabMiddle.add(w);
+  }
+ }
+}
+
+// Исправление токена OCR по словарю каталога
+function correctToken(tok,dict){
+ if(!tok||tok.length<2)return tok;
+ if(dict.has(tok))return tok;
+ let best=null,bestD=3;
+ for(const w of dict){
+  if(Math.abs(w.length-tok.length)>2)continue;
+  const d=editDist(tok,w);
+  if(d<bestD){bestD=d;best=w;if(d===0)break;}
+ }
+ // для коротких слов (цвета) требуем d≤1, для длинных d≤2
+ if(best&&((tok.length<=4&&bestD<=1)||(tok.length>4&&bestD<=2)))return best;
+ return tok;
+}
+
+function analyzeLabel(text){
+ if(!vocabAll.size&&products.length)rebuildVocab();
+ const raw=String(text||'');
+ const suffixes=articleSuffixes(raw);
+ // Корректируем слова по словарю каталога
+ let labelWords=tokenOcr(raw).filter(w=>!/^\d+$/.test(w));
+ labelWords=labelWords.map(w=>{
+  // сначала пробуем полный словарь, потом узкие
+  let c=correctToken(w,vocabAll);
+  if(c===w)c=correctToken(w,vocabFirst);
+  if(c===w)c=correctToken(w,vocabColor);
+  return c;
+ });
+ const firstWord=labelWords[0]||'';
+ const lastWord=labelWords[labelWords.length-1]||'';
+ const stop=new Set(['для','или','шт','комплект','набор','товар','новый','новая','новое','пластик','артикул','код','озон']);
+ const ranked=products.map(p=>{
+  const idSuffix=productArticleSuffix(p.offer_id);
+  const articleExact=!!idSuffix&&suffixes.includes(idSuffix);
+  const nameWords=tokenOcr(p.name||'');
+  const productFirst=nameWords[0]||'';
+  const productColor=nameWords[nameWords.length-1]||'';
+  const firstMatch=!!(firstWord&&productFirst&&wordHit(firstWord,productFirst));
+  const colorMatch=!!(lastWord&&productColor&&wordHit(lastWord,productColor));
+  const middle=nameWords.slice(1,-1).filter(w=>!stop.has(w)&&w.length>=3);
+  const labelMiddle=labelWords.slice(1,-1);
+  const matched=[...new Set(middle.filter(n=>labelMiddle.some(w=>wordHit(n,w))))];
+  // Обязательные: первое слово + цвет + артикул. Дополнительно 1–2 слова названия.
+  const score=
+   (articleExact?100:0)+
+   (firstMatch?40:0)+
+   (colorMatch?40:0)+
+   Math.min(matched.length,2)*20;
+  return {product:p,articleExact,wordMatches:matched.length,matched,colorMatch,firstMatch,score,productFirst,productColor};
+ }).filter(x=>x.articleExact||(x.firstMatch&&x.colorMatch))
+  .sort((a,b)=>b.score-a.score);
+
+ // Автоподтверждение по правилам пользователя:
+ // артикул (после 21242) + первое слово + цвет + минимум 1 доп. слово
+ const strict=ranked.find(x=>
+  x.articleExact && x.firstMatch && x.colorMatch && x.wordMatches>=1
+ );
+ return {strict,ranked:ranked.slice(0,5),suffixes,labelWords,firstWord,lastWord};
+}
+
+async function ensureOcr(){
+ if(ocrWorker)return;
+ $('ocrInfo').textContent='Загружаю русскую модель распознавания…';
+ ocrWorker=await Tesseract.createWorker('rus',1,{
+  logger:m=>{
+   if(m.status==='recognizing text')
+    $('ocrInfo').textContent=`Читаю русскую этикетку… ${Math.round((m.progress||0)*100)}%`;
+  }
+ });
+ await ocrWorker.setParameters({
+  tessedit_pageseg_mode:'6',
+  preserve_interword_spaces:'1',
+  user_defined_dpi:'300'
+ });
+}
+
+function makeFullLabelCanvas(video,mode='gray'){
+ const c=$('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
+ const vw=video.videoWidth,vh=video.videoHeight;
+ if(!vw||!vh)return c;
+ const cam=$('video').parentElement.getBoundingClientRect();
+ const scale=Math.max(cam.width/vw,cam.height/vh);
+ const z=nativeZoom?1:digitalZoom;
+ // Берём центральную область с учётом зума (этикетка в рамке)
+ const sw=Math.min(vw,cam.width/(scale*z));
+ const sh=Math.min(vh,cam.height/(scale*z));
+ const sx=(vw-sw)/2,sy=(vh-sh)/2;
+ // Высокое разрешение — мелкий текст на этикетках
+ const targetW=Math.min(2200,Math.max(1400,Math.round(sw*1.25)));
+ c.width=targetW;
+ c.height=Math.round(targetW*sh/sw);
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality='high';
+ ctx.drawImage(video,sx,sy,sw,sh,0,0,c.width,c.height);
+
+ let im=ctx.getImageData(0,0,c.width,c.height),d=im.data;
+ // Grayscale + min/max
+ let min=255,max=0;
+ for(let i=0;i<d.length;i+=4){
+  const g=Math.round(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]);
+  if(g<min)min=g;if(g>max)max=g;
+  d[i]=d[i+1]=d[i+2]=g;d[i+3]=255;
+ }
+ const span=Math.max(25,max-min);
+ for(let i=0;i<d.length;i+=4){
+  let g=(d[i]-min)*255/span;
+  if(mode==='contrast'||mode==='sharp'){
+   g=Math.max(0,Math.min(255,(g-105)*2.05+128));
+  }
+  if(mode==='binary'){
+   g=g>140?255:0;
+  }
+  if(mode==='inv'){
+   g=255-Math.max(0,Math.min(255,(g-105)*2.0+128));
+  }
+  d[i]=d[i+1]=d[i+2]=g;
+ }
+ ctx.putImageData(im,0,0);
+
+ // Резкость
+ if(mode==='sharp'||mode==='contrast'){
+  const src=ctx.getImageData(0,0,c.width,c.height);
+  const dst=ctx.createImageData(c.width,c.height);
+  const s=src.data,dd=dst.data,w=c.width,h=c.height;
+  const k=[0,-1,0,-1,5,-1,0,-1,0];
+  for(let y=1;y<h-1;y++){
+   for(let x=1;x<w-1;x++){
+    let sum=0,ki=0;
+    for(let ky=-1;ky<=1;ky++)for(let kx=-1;kx<=1;kx++){
+     sum+=s[((y+ky)*w+(x+kx))*4]*k[ki++];
+    }
+    const v=Math.max(0,Math.min(255,sum));
+    const p=(y*w+x)*4;
+    dd[p]=dd[p+1]=dd[p+2]=v;dd[p+3]=255;
    }
- }
- const hue=hueForTask(t,i);
- return `<div class="card task-tile cat-${esc(cat)}" data-hue="${hue}" data-idx="${i}" draggable="true">
-  <div class="task">
-    <button class="check ${done?'done':''}" aria-label="Отметить задачу" onclick="event.stopPropagation();toggleTask('${id}',${day},${i})"></button>
-    <div class="task-main">
-      <div class="task-title ${done?'done':''}">${esc(title)}</div>
-      ${choreExtra}
-      <div class="task-meta"><span class="pill">${esc(categoryName(cat))}</span>${t[3]?`<span>${esc(t[3])}</span>`:''}</div>
-    </div>
-    <div class="task-actions">
-      <span class="drag-handle" title="Перетащить">⋮⋮</span>
-      <div class="time">${esc(t[0])}</div>
-      ${t[1]==='Домашние дела'?`<button class="edit-task" onclick="event.stopPropagation();openChorePicker(${day},${i})">Выбрать дела</button>`:''}
-      <button class="edit-task" onclick="event.stopPropagation();editTask(${day},${i})">Изменить</button>
-      ${t[4]==='custom'?`<button class="edit-task" onclick="event.stopPropagation();deleteCustomTask(${day},${i})">Удалить</button>`:''}
-    </div>
-  </div>
-</div>`;
-}
-function categoryName(c){return ({sport:'Спорт',family:'Семья',home:'Дом',hobby:'Хобби',rest:'Отдых',work:'Работа'})[c]||'План'}
-function persistSchedule(){try{localStorage.setItem('moiritm_custom_schedule_v1',JSON.stringify(schedule))}catch(e){alert('Не удалось сохранить расписание.')} scheduleSync()}
-function openTaskEditor(day,index=null){
- const t=index===null?['','','hobby','']:schedule[day].tasks[index];
- document.getElementById('modalRoot').innerHTML=`<div class="modal-backdrop" onclick="if(event.target===this)closeTaskEditor()"><div class="modal"><h2>${index===null?'Новая задача':'Изменить задачу'}</h2><form onsubmit="saveTaskEditor(event,${day},${index===null?'null':index})">
- <div class="field"><label>Название</label><input id="taskTitleInput" maxlength="90" required value="${esc(t[1])}" placeholder="Например, занятие гитарой"></div>
- <div class="field"><label>День недели</label><select id="taskDayInput">${DAYS.map((d,i)=>`<option value="${i}" ${i===day?'selected':''}>${d}</option>`).join('')}</select></div>
- <div class="field"><label>Время или период</label><input id="taskTimeInput" maxlength="25" value="${esc(t[0])}" placeholder="Например, 18:00"></div>
- <div class="field"><label>Категория</label><select id="taskCategoryInput">${[['hobby','Хобби'],['home','Дом'],['family','Семья'],['sport','Спорт'],['rest','Отдых'],['work','Работа']].map(([v,n])=>`<option value="${v}" ${v===t[2]?'selected':''}>${n}</option>`).join('')}</select></div>
- <div class="field"><label>Описание</label><textarea id="taskDescInput" maxlength="180">${esc(t[3]||'')}</textarea></div>
- <div class="button-row"><button class="action" type="submit">Сохранить</button><button class="secondary" type="button" onclick="closeTaskEditor()">Отмена</button></div></form></div></div>`;
-}
-function closeTaskEditor(){document.getElementById('modalRoot').innerHTML=''}
-function saveTaskEditor(e,oldDay,index){
- e.preventDefault();const day=Number(document.getElementById('taskDayInput').value);
- const task=[document.getElementById('taskTimeInput').value.trim(),document.getElementById('taskTitleInput').value.trim(),document.getElementById('taskCategoryInput').value,document.getElementById('taskDescInput').value.trim(),'custom'];
- if(!task[1])return;
- if(index===null)schedule[day].tasks.push(task);
- else if(day===oldDay)schedule[day].tasks[index]=task;
- else{
-   const oldId=taskId(oldDay,index),wasDone=!!state.checks[oldId];
-   schedule[oldDay].tasks.splice(index,1);schedule[day].tasks.push(task);
-   delete state.checks[oldId];
-   if(wasDone)state.checks[taskId(day,schedule[day].tasks.length-1)]=true;
-   reindexChecks(oldDay,index);
- }
- persistSchedule();save();closeTaskEditor();render();
-}
-function editTask(day,i){openTaskEditor(day,i)}
-function reindexChecks(day,from){
- const prefix=dateKey(day)+'_';
- for(let j=from+1;j<=schedule[day].tasks.length;j++){
-   const oldKey=prefix+j,newKey=prefix+(j-1);
-   if(state.checks[oldKey])state.checks[newKey]=true;else delete state.checks[newKey];
-   delete state.checks[oldKey];
- }
-}
-function deleteCustomTask(day,i){
- if(!confirm('Удалить эту задачу?'))return;
- delete state.checks[taskId(day,i)];schedule[day].tasks.splice(i,1);reindexChecks(day,i);persistSchedule();save();render();
-}
-/* ---- Chore picker (multi-select) ---- */
-function openChorePicker(day,taskIdx){
-  const selected=new Set(getSelectedChores(day));
-  const chips=homeChores.map((c,i)=>{
-    const sel=selected.has(c)?'selected':'';
-    return `<button type="button" class="chore-chip ${sel}" data-chore="${esc(c)}" onclick="toggleChoreChip(this)">${esc(c)}</button>`;
-  }).join('');
-  document.getElementById('modalRoot').innerHTML=`<div class="modal-backdrop" onclick="if(event.target===this)closeTaskEditor()"><div class="modal">
-    <h2>Домашние дела на ${DAYS[day]}</h2>
-    <p class="note" style="margin-top:0">Выбери одно или несколько дел. Они появятся в задаче «Домашние дела».</p>
-    <div class="chore-pick" id="chorePickArea">${chips||'<span class="note">Список пуст — добавь дела в Прогресс</span>'}</div>
-    <div class="button-row">
-      <button class="action" onclick="saveChorePicker(${day})">Сохранить</button>
-      <button class="secondary" type="button" onclick="closeTaskEditor()">Отмена</button>
-    </div>
-  </div></div>`;
-}
-function toggleChoreChip(btn){
-  btn.classList.toggle('selected');
-}
-function saveChorePicker(day){
-  const area=document.getElementById('chorePickArea');
-  if(!area)return;
-  const list=[...area.querySelectorAll('.chore-chip.selected')].map(b=>b.dataset.chore);
-  setSelectedChores(day,list);
-  scheduleSync();
-  closeTaskEditor();
-  render();
-}
-function toggleTask(id,day,idx){
-  const was=!!state.checks[id];
-  state.checks[id]=!was;
-  if(day!=null&&idx!=null){
-    const t=schedule[day]&&schedule[day].tasks[idx];
-    if(t&&t[1]==='Домашние дела'){
-      const selected=getSelectedChores(day);
-      if(!was){
-        selected.forEach(c=>{state.completedChores[c]=true});
-      }
-    }
   }
-  save();render();
-}
-function getWeekProgress(){
-  let total=0,done=0;
-  for(let d=0;d<7;d++){
-    const tasks=schedule[d]?schedule[d].tasks:[];
-    total+=tasks.length;
-    for(let i=0;i<tasks.length;i++){
-      if(state.checks[taskId(d,i)])done++;
-    }
+  for(let x=0;x<w;x++){
+   for(const y of [0,h-1]){
+    const p=(y*w+x)*4;dd[p]=s[p];dd[p+1]=s[p+1];dd[p+2]=s[p+2];dd[p+3]=255;
+   }
   }
-  return {done,total,pct:total?Math.round(done/total*100):0};
+  for(let y=0;y<h;y++){
+   for(const x of [0,w-1]){
+    const p=(y*w+x)*4;dd[p]=s[p];dd[p+1]=s[p+1];dd[p+2]=s[p+2];dd[p+3]=255;
+   }
+  }
+  ctx.putImageData(dst,0,0);
+ }
+ return c;
 }
-function getChoresProgress(){
-  const total=homeChores.length||0;
-  let done=0;
-  homeChores.forEach(c=>{if(state.completedChores[c])done++});
-  return {done,total,pct:total?Math.round(done/total*100):0};
-}
-function renderCounters(){
-  const box=document.getElementById('mainCounters');
-  if(!box)return;
-  if(page!=='today'){box.innerHTML='';box.classList.add('hidden');return}
-  box.classList.remove('hidden');
-  const w=getWeekProgress();
-  const c=getChoresProgress();
-  box.innerHTML=`
-    <div class="counter-card week">
-      <div class="c-label">Прогресс недели</div>
-      <div class="c-value">${w.done} / ${w.total}</div>
-      <div class="c-bar"><span style="width:${w.pct}%"></span></div>
-    </div>
-    <div class="counter-card chores">
-      <div class="c-label">Домашние дела</div>
-      <div class="c-value">${c.done} / ${c.total}</div>
-      <div class="c-bar"><span style="width:${c.pct}%"></span></div>
-    </div>`;
-}
-/* ---- Drag & Drop reorder ---- */
-let dragIdx=null;
-function bindDragDrop(){
-  const cards=[...document.querySelectorAll('.card.task-tile[data-idx]')];
-  cards.forEach(card=>{
-    card.addEventListener('dragstart',e=>{
-      dragIdx=Number(card.dataset.idx);
-      card.classList.add('dragging');
-      e.dataTransfer.effectAllowed='move';
-      e.dataTransfer.setData('text/plain',String(dragIdx));
-    });
-    card.addEventListener('dragend',()=>{
-      card.classList.remove('dragging');
-      cards.forEach(c=>c.classList.remove('drag-over'));
-      dragIdx=null;
-    });
-    card.addEventListener('dragover',e=>{
-      e.preventDefault();
-      e.dataTransfer.dropEffect='move';
-      cards.forEach(c=>c.classList.remove('drag-over'));
-      if(Number(card.dataset.idx)!==dragIdx)card.classList.add('drag-over');
-    });
-    card.addEventListener('dragleave',()=>card.classList.remove('drag-over'));
-    card.addEventListener('drop',e=>{
-      e.preventDefault();
-      card.classList.remove('drag-over');
-      const toIdx=Number(card.dataset.idx);
-      if(dragIdx==null||toIdx===dragIdx)return;
-      reorderTasks(selectedDay,dragIdx,toIdx);
-    });
-    // Touch support (simple long-press free drag approximation via pointer)
-    let touchStartY=0,touchCard=null;
-    card.addEventListener('touchstart',e=>{
-      if(e.touches.length!==1)return;
-      touchStartY=e.touches[0].clientY;
-      touchCard=card;
-      dragIdx=Number(card.dataset.idx);
-    },{passive:true});
-    card.addEventListener('touchmove',e=>{
-      if(!touchCard||dragIdx==null)return;
-      const y=e.touches[0].clientY;
-      const over=document.elementFromPoint(e.touches[0].clientX,y);
-      const target=over&&over.closest('.card.task-tile[data-idx]');
-      cards.forEach(c=>c.classList.remove('drag-over'));
-      if(target&&Number(target.dataset.idx)!==dragIdx)target.classList.add('drag-over');
-    },{passive:true});
-    card.addEventListener('touchend',e=>{
-      if(dragIdx==null)return;
-      const t=e.changedTouches[0];
-      const over=document.elementFromPoint(t.clientX,t.clientY);
-      const target=over&&over.closest('.card.task-tile[data-idx]');
-      cards.forEach(c=>c.classList.remove('drag-over'));
-      if(target){
-        const toIdx=Number(target.dataset.idx);
-        if(toIdx!==dragIdx)reorderTasks(selectedDay,dragIdx,toIdx);
-      }
-      dragIdx=null;touchCard=null;
-    });
-  });
-}
-function reorderTasks(day,from,to){
-  const tasks=schedule[day].tasks;
-  if(from===to||from<0||to<0||from>=tasks.length||to>=tasks.length)return;
-  const prefix=dateKey(day)+'_';
-  // Snapshot done flags in current order
-  const doneFlags=tasks.map((_,i)=>!!state.checks[prefix+i]);
-  // Reorder tasks
-  const [item]=tasks.splice(from,1);
-  tasks.splice(to,0,item);
-  // Reorder flags the same way
-  const [flag]=doneFlags.splice(from,1);
-  doneFlags.splice(to,0,flag);
-  // Write back
-  tasks.forEach((_,i)=>{
-    if(doneFlags[i])state.checks[prefix+i]=true;
-    else delete state.checks[prefix+i];
-  });
-  // Clean possible leftover higher keys
-  for(let i=tasks.length;i<tasks.length+5;i++)delete state.checks[prefix+i];
-  persistSchedule();
-  save();
-  render();
-}
-function renderToday(){
-  let s=schedule[selectedDay];
-  document.getElementById('heroEyebrow').textContent='ПЛАН НА '+(selectedDay===new Date().getDay()?'СЕГОДНЯ':DAYS[selectedDay].toUpperCase());
-  document.getElementById('heroTitle').textContent=s.title;
-  document.getElementById('heroText').textContent=s.text;
-  let all=s.tasks.map((t,i)=>({t,i})).filter(o=>filter==='all'||(filter==='home'&&o.t[2]==='home')||(filter==='hobby'&&(o.t[2]==='hobby'||o.t[2]==='sport'))||(filter==='family'&&o.t[2]==='family'));
-  let completed=s.tasks.filter((t,i)=>state.checks[taskId(selectedDay,i)]).length;
-  document.getElementById('progressBar').style.width=(s.tasks.length?completed/s.tasks.length*100:0)+'%';
-  document.getElementById('progressLabel').textContent=`${completed} из ${s.tasks.length} дел`;
-  renderCounters();
-  let html=`<div class="section-head"><h2>День за днём</h2><span class="sub">Выбери день · перетаскивай задачи</span></div><div class="day-strip">`;
-  for(let k=0;k<7;k++){let d=new Date();d.setDate(d.getDate()+((k-d.getDay()+7)%7));html+=`<button class="day ${selectedDay===k?'selected':''}" onclick="selectDay(${k})"><div class="dow">${SHORT[k]}</div><div class="num">${d.getDate()}</div></button>`}
-  html+='</div><div class="section-head"><h2>'+DAYS[selectedDay]+'</h2><span class="sub">'+all.length+' пунктов</span></div>';
-  html+=all.length?all.map(o=>taskCard(o.t,o.i,selectedDay)).join(''):'<div class="empty">В этой категории на сегодня ничего нет.</div>';
-  html+=`<button class="add-task-btn" onclick="openTaskEditor(${selectedDay})">＋ Добавить свою задачу</button>`;
-  html+=`<div class="button-row"><button class="secondary" onclick="clearDay()">Сбросить отметки дня</button></div>`;
-  document.getElementById('main').innerHTML=html;
-  document.getElementById('dayTabs').classList.remove('hidden');
-  bindDragDrop();
-}
-function selectDay(d){selectedDay=d;filter='all';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));render()}
-function renderWeek(){
-  document.getElementById('mainCounters').innerHTML='';
-  document.getElementById('mainCounters').classList.add('hidden');
-  document.getElementById('dayTabs').classList.add('hidden');
-  document.getElementById('heroEyebrow').textContent='ОБЩАЯ КАРТИНА';
-  document.getElementById('heroTitle').textContent='Неделя без перегруза';
-  document.getElementById('heroText').textContent='Работа — со вторника по субботу. Понедельник защищаем для семьи.';
-  let html='<div class="section-head"><h2>Твой ритм</h2><span class="sub">Ориентир, не обязательство</span></div><div class="card">';
-  [2,3,4,5,6,0,1].forEach(d=>{let s=schedule[d];let detail=d===0?'Дом, аквариум и личное время':d===1?'Бассейн и семья до 18:00':d===2?'3D-печать и Ozon':d===3?'Баскетбол · 30 минут':d===4?'Home Assistant · резерв под скалодром':d===5?'Гитара и лёгкие дела':'Работа, отдых и баскетбол по желанию';html+=`<div class="week-row"><div class="week-day"><span class="mini-dot"></span>${SHORT[d]}</div><div class="week-info"><strong>${esc(s.title)}</strong><span>${esc(detail)}</span></div><button class="secondary" style="padding:8px 10px" onclick="goDay(${d})">Открыть</button></div>`});
-  html+='</div><div class="section-head"><h2>Недельные ориентиры</h2></div><div class="stats"><div class="stat"><div class="big">2–3 ч</div><div class="label">3D-печать и Ozon</div></div><div class="stat"><div class="big">1–1,5 ч</div><div class="label">Home Assistant</div></div><div class="stat"><div class="big">2–3 раза</div><div class="label">Гитара по 20–30 минут</div></div><div class="stat"><div class="big">2–4 раза</div><div class="label">Баскетбол по 30 минут</div></div></div><p class="note">Покупки удобнее делать по пути с работы, когда они нужны к ужину. Прогулка с собакой — обычно около 19:30 на 20–30 минут; если жена задерживается, сдвигай время. Скалодром пока занимает резервный слот по четвергам.</p>';
-  document.getElementById('main').innerHTML=html;
-}
-function goDay(d){selectedDay=d;page='today';setNav();render()}
-function renderHabits(){
-  document.getElementById('mainCounters').innerHTML='';
-  document.getElementById('mainCounters').classList.add('hidden');
-  document.getElementById('dayTabs').classList.add('hidden');
-  document.getElementById('heroEyebrow').textContent='НЕБОЛЬШИЕ ШАГИ';
-  document.getElementById('heroTitle').textContent='Проверка недели';
-  document.getElementById('heroText').textContent='Отмечай, что получилось. Не нужно закрывать все пункты.';
-  let html='';
-  habitGroups.forEach((g,gi)=>{html+=`<div class="section-head"><h2>${esc(g.title)}</h2></div><div class="card">`;g.items.forEach((it,i)=>{let id='h_'+gi+'_'+i,checked=!!state.habits[id];html+=`<div class="list-item"><input type="checkbox" id="${id}" ${checked?'checked':''} onchange="toggleHabit('${id}')"><label for="${id}" style="${checked?'text-decoration:line-through;color:var(--muted)':''}">${esc(it[0])}<small>${esc(it[1])}</small></label></div>`});html+='</div>'});
-  html+='<div class="button-row"><button class="secondary" onclick="resetHabits()">Сбросить недельный чек-лист</button></div><p class="note">Чек-лист хранится на этом устройстве и автоматически обнуляется при наступлении новой недели. Отметки задач по дням сохраняются отдельно.</p>';
-  document.getElementById('main').innerHTML=html;
-}
-function toggleHabit(id){state.habits[id]=!state.habits[id];save();render()}
-function resetHabits(){if(confirm('Сбросить отметки недельного чек-листа?')){state.habits={};state.habitWeek=currentWeekKey();save();render()}}
-function clearDay(){if(confirm('Сбросить отметки выбранного дня?')){schedule[selectedDay].tasks.forEach((t,i)=>delete state.checks[taskId(selectedDay,i)]);save();render()}}
-function renderStats(){
-  document.getElementById('mainCounters').innerHTML='';
-  document.getElementById('mainCounters').classList.add('hidden');
-  document.getElementById('dayTabs').classList.add('hidden');
-  let tasks=Object.keys(state.checks).filter(k=>state.checks[k]&&k.startsWith(dateKey().slice(0,7)));
-  let doneHabits=Object.values(state.habits).filter(Boolean).length;
-  document.getElementById('heroEyebrow').textContent='БАЛАНС';
-  document.getElementById('heroTitle').textContent='Прогресс — это регулярность';
-  document.getElementById('heroText').textContent='Не сравнивай неделю с идеальным планом. Смотри, что помогает тебе жить в своём ритме.';
-  let html=`<div class="stats"><div class="stat"><div class="big">${tasks.length}</div><div class="label">Выполненных пунктов в этом месяце</div></div><div class="stat"><div class="big">${doneHabits}/${habitGroups.reduce((n,g)=>n+g.items.length,0)}</div><div class="label">Отметок в недельном чек-листе</div></div></div><div class="section-head"><h2>Твои правила</h2></div><div class="card"><div class="list-item"><span>01</span><label>Одно главное занятие в рабочий день<small>Не нужно успевать всё сразу.</small></label></div><div class="list-item"><span>02</span><label>Не наверстывать поздно вечером<small>Пропущенное хобби не превращается в долг.</small></label></div><div class="list-item"><span>03</span><label>Понедельник до 18:00 — семья<small>Личные проекты не ставим в календарь.</small></label></div><div class="list-item"><span>04</span><label>Сон важнее незаконченной задачи<small>Ориентир — отбой около 23:00.</small></label></div></div>`;
-  html+=`<div class="section-head"><h2>Домашние дела</h2><span class="sub">Список для выбора на день</span></div><div class="card"><p class="note" style="margin-top:0">Этот список появляется при нажатии «Выбрать дела» на задаче «Домашние дела». Можно отметить сразу несколько пунктов. По одному делу на строку.</p><div class="field"><textarea id="choresInput" rows="5" placeholder="Прибить полку&#10;Разобрать вещи">${esc(homeChores.join('\n'))}</textarea></div><div class="button-row"><button class="secondary" onclick="saveChoresFromUI()">Сохранить список дел</button></div></div>`;
-  const pwd=getPassword();
-  html+=`<div class="section-head"><h2>Облачная синхронизация</h2><span class="sub" id="syncStatusLabel">${syncStatusText()}</span></div><div class="sync-box"><div class="field"><label>Пароль синхронизации</label><input id="syncPwdInput" type="password" autocomplete="off" value="${esc(pwd)}" placeholder="Придумай общий пароль для устройств"></div><div class="button-row"><button class="action" onclick="savePasswordFromUI()">Сохранить пароль</button><button class="secondary" onclick="testSync()">Проверить подключение</button></div><p class="note">Один и тот же пароль вводи на всех устройствах. Данные хранятся в Cloudflare Worker. При ошибке локальные данные не удаляются.</p><div class="sync-status ${syncStatusClass()}" id="syncStatusInline">${syncStatusText()}</div></div>`;
-  html+=`<div class="button-row" style="margin-top:18px"><button class="secondary" onclick="exportData()">Экспортировать данные</button><button class="secondary" onclick="importData()">Импортировать данные</button></div><p class="note">Экспорт сохраняет отметки, недельный чек-лист и всё расписание, включая добавленные и изменённые задачи. Храни файл отдельно; импорт заменит текущие данные.</p>`;
-  document.getElementById('main').innerHTML=html;
-}
-function saveChoresFromUI(){
-  const ta=document.getElementById('choresInput');
-  if(!ta)return;
-  homeChores=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);
-  if(!homeChores.length)homeChores=defaultChores.slice();
-  saveChores();
-  scheduleSync();
-  alert('Список домашних дел сохранён.');
-  render();
-}
-function exportData(){let backup={version:4,exportedAt:new Date().toISOString(),state,schedule,homeChores,dayChores};let blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='moiritm-backup.json';a.click();URL.revokeObjectURL(url)}
-function importData(){let input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=()=>{let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||typeof d!=='object')throw 0;const restored=d.state||d;if(!restored||typeof restored!=='object'||!restored.checks)throw 0;state={...restored,checks:restored.checks||{},habits:restored.habits||{},completedChores:restored.completedChores||{}};if(d.schedule&&typeof d.schedule==='object'){Object.keys(schedule).forEach(k=>{if(d.schedule[k]&&Array.isArray(d.schedule[k].tasks))schedule[k]=d.schedule[k]});persistSchedule()}if(Array.isArray(d.homeChores)&&d.homeChores.length){homeChores=d.homeChores;saveChores()}if(d.dayChores&&typeof d.dayChores==='object'){dayChores=d.dayChores;saveDayChores()}save();render();alert('Резервная копия загружена: отметки, чек-листы и расписание.')}catch(e){alert('Не удалось прочитать этот файл.')}};r.readAsText(f)};input.click()}
-function setNav(){document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===page))}
-function render(){
-  let d=new Date();
-  document.getElementById('todayLabel').innerHTML=`${DAYS[d.getDay()]}<br>${d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}<div class="sync-status ${syncStatusClass()}" id="topSyncStatus">${syncStatusText()}</div>`;
-  setNav();
-  if(page==='today')renderToday();
-  else if(page==='week')renderWeek();
-  else if(page==='habits')renderHabits();
-  else renderStats();
-}
-document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>{page=b.dataset.page;render()}));
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render()}));
 
-/* ========== Cloud Sync ========== */
-let syncStatus='unset';
-let syncTimer=null;
-let syncInFlight=false;
-let pendingSync=false;
-let lastLocalChange=0;
-let lastCloudVersion=0;
+function showOcrCandidates(items){
+ const box=$('ocrDebug');
+ if(!items.length)return;
+ const rows=items.map(x=>`<div class="item" data-ocr-id="${esc(x.product.offer_id)}"><div><b>${esc(x.product.offer_id)}</b><small>${esc(x.product.name)} · слов: ${x.wordMatches}${x.colorMatch?' · цвет ✓':''}${x.firstMatch?' · начало ✓':''}${x.articleExact?' · арт. ✓':''}</small></div><span class="tag">Выбрать</span></div>`).join('');
+ box.innerHTML=`<div style="font-weight:700;margin-bottom:5px">Близкие совпадения — нажми нужный:</div>${rows}`;
+ box.querySelectorAll('[data-ocr-id]').forEach(el=>el.addEventListener('click',()=>lookup(el.dataset.ocrId)));
+}
 
-function getPassword(){try{return localStorage.getItem(pwdKey)||''}catch(e){return ''}}
-function setPassword(p){try{if(p)localStorage.setItem(pwdKey,p);else localStorage.removeItem(pwdKey)}catch(e){}}
-function syncStatusText(){
-  if(syncStatus==='busy')return 'Синхронизация…';
-  if(syncStatus==='ok')return 'Синхронизировано';
-  if(syncStatus==='error')return 'Ошибка синхронизации';
-  return getPassword()?'Готово к синхронизации':'Не настроено';
-}
-function syncStatusClass(){
-  if(syncStatus==='busy')return 'busy';
-  if(syncStatus==='ok')return 'ok';
-  if(syncStatus==='error')return 'err';
-  return '';
-}
-function updateSyncUI(){
-  const t=syncStatusText(),c=syncStatusClass();
-  const el1=document.getElementById('topSyncStatus');
-  if(el1){el1.textContent=t;el1.className='sync-status '+c}
-  const el2=document.getElementById('syncStatusInline');
-  if(el2){el2.textContent=t;el2.className='sync-status '+c}
-  const el3=document.getElementById('syncStatusLabel');
-  if(el3)el3.textContent=t;
-}
-function buildPayload(){
-  return {
-    version:4,
-    updatedAt:new Date().toISOString(),
-    localChangeTs:lastLocalChange||Date.now(),
-    state,
-    schedule,
-    homeChores,
-    dayChores
-  };
-}
-function applyCloudData(data){
-  if(!data||typeof data!=='object')return false;
-  const cloudState=data.state;
-  const cloudSchedule=data.schedule;
-  const cloudChores=data.homeChores;
-  let applied=false;
-  if(cloudState&&typeof cloudState==='object'){
-    const hasChecks=cloudState.checks&&Object.keys(cloudState.checks).length>0;
-    const hasHabits=cloudState.habits&&Object.keys(cloudState.habits).length>0;
-    const localHas=Object.keys(state.checks||{}).length>0||Object.keys(state.habits||{}).length>0;
-    if(hasChecks||hasHabits||!localHas){
-      state={
-        checks:cloudState.checks||{},
-        habits:cloudState.habits||{},
-        habitWeek:cloudState.habitWeek||currentWeekKey(),
-        completedChores:cloudState.completedChores||state.completedChores||{}
-      };
-      applied=true;
-    }
-  }
-  if(cloudSchedule&&typeof cloudSchedule==='object'){
-    let any=false;
-    Object.keys(schedule).forEach(k=>{
-      if(cloudSchedule[k]&&Array.isArray(cloudSchedule[k].tasks)&&cloudSchedule[k].tasks.length){
-        schedule[k]=cloudSchedule[k];
-        any=true;
-      }
+async function recognize(auto=false){
+ if(!stream||current||scanPaused)return;
+ if(busy){if(auto)scheduleScan(600);return;}
+ const v=$('video');
+ if(v.readyState<2){if(auto)scheduleScan(700);return;}
+ busy=true;
+ try{
+  await ensureOcr();
+  if(products.length&&!vocabAll.size)rebuildVocab();
+
+  let best=null,bestText='',bestConf=0;
+  const outputs=[];
+
+  // Порядок: сначала самые полезные режимы для русских этикеток
+  const variants=[
+   ['contrast',6],
+   ['sharp',6],
+   ['gray',6],
+   ['binary',6],
+   ['contrast',4],
+   ['inv',6]
+  ];
+
+  for(const [mode,psm] of variants){
+   try{
+    await ocrWorker.setParameters({
+     tessedit_pageseg_mode:String(psm),
+     preserve_interword_spaces:'1',
+     user_defined_dpi:'300'
     });
-    if(any){try{localStorage.setItem('moiritm_custom_schedule_v1',JSON.stringify(schedule))}catch(e){} applied=true}
-  }
-  if(Array.isArray(cloudChores)&&cloudChores.length){
-    homeChores=cloudChores;
-    saveChores();
-    applied=true;
-  }
-  if(data.dayChores&&typeof data.dayChores==='object'){
-    dayChores=data.dayChores;
-    saveDayChores();
-    applied=true;
-  }
-  if(applied){
-    try{localStorage.setItem(storeKey,JSON.stringify(state))}catch(e){}
-    if(data.localChangeTs)lastCloudVersion=data.localChangeTs;
-  }
-  return applied;
-}
-async function pullFromCloud(){
-  const pwd=getPassword();
-  if(!pwd){syncStatus='unset';updateSyncUI();return}
-  if(!navigator.onLine){syncStatus='error';updateSyncUI();return}
-  syncStatus='busy';updateSyncUI();
-  try{
-    const res=await fetch(SYNC_URL+'/data',{
-      method:'GET',
-      headers:{'X-Sync-Password':pwd,'Content-Type':'application/json','Accept':'application/json'},
-      cache:'no-store'
-    });
-    if(res.status===401||res.status===403){syncStatus='error';updateSyncUI();return}
-    if(res.status===404||res.status===204){
-      syncStatus='ok';updateSyncUI();
-      pushToCloud(true);
-      return;
+    const canvas=makeFullLabelCanvas(v,mode);
+    const out=await ocrWorker.recognize(canvas);
+    const raw=String(out.data.text||'').trim();
+    const conf=Number(out.data.confidence||0);
+    if(!raw)continue;
+    outputs.push({text:raw,conf,mode,psm});
+    const a=analyzeLabel(raw);
+    const score=(a.strict?20000:0)+(a.ranked[0]?.score||0)+conf*0.4;
+    if(!best || score > ((best.strict?20000:0)+(best.ranked[0]?.score||0)+bestConf*0.4)){
+     best=a;bestText=raw;bestConf=conf;
     }
-    if(!res.ok){syncStatus='error';updateSyncUI();return}
-    const data=await res.json().catch(()=>null);
-    if(data&&typeof data==='object'){
-      const cloudTs=data.localChangeTs||0;
-      if(cloudTs>=lastCloudVersion||!lastLocalChange){
-        applyCloudData(data);
-        lastCloudVersion=cloudTs||Date.now();
-      }
-    }
-    syncStatus='ok';updateSyncUI();
-  }catch(e){
-    syncStatus='error';updateSyncUI();
+    // Нашли строгое совпадение с нормальной уверенностью — хватит
+    if(a.strict && conf>=45)break;
+   }catch(e){/* один режим упал — продолжаем */}
   }
-}
-async function pushToCloud(force){
-  const pwd=getPassword();
-  if(!pwd){syncStatus='unset';updateSyncUI();return}
-  if(!navigator.onLine){syncStatus='error';updateSyncUI();return}
-  if(syncInFlight){pendingSync=true;return}
-  syncInFlight=true;
-  syncStatus='busy';updateSyncUI();
-  try{
-    const payload=buildPayload();
-    const res=await fetch(SYNC_URL+'/data',{
-      method:'PUT',
-      headers:{'X-Sync-Password':pwd,'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify(payload)
-    });
-    if(res.status===401||res.status===403){syncStatus='error';updateSyncUI();syncInFlight=false;return}
-    if(!res.ok){syncStatus='error';updateSyncUI();syncInFlight=false;if(pendingSync){pendingSync=false;setTimeout(()=>pushToCloud(true),800)}return}
-    lastCloudVersion=payload.localChangeTs;
-    syncStatus='ok';updateSyncUI();
-  }catch(e){
-    syncStatus='error';updateSyncUI();
-  }finally{
-    syncInFlight=false;
-    if(pendingSync){pendingSync=false;setTimeout(()=>pushToCloud(true),400)}
-  }
-}
-function scheduleSync(){
-  lastLocalChange=Date.now();
-  if(!getPassword()){syncStatus='unset';updateSyncUI();return}
-  if(syncTimer)clearTimeout(syncTimer);
-  syncTimer=setTimeout(()=>{syncTimer=null;pushToCloud()},650);
-}
-function savePasswordFromUI(){
-  const inp=document.getElementById('syncPwdInput');
-  if(!inp)return;
-  const p=inp.value.trim();
-  setPassword(p);
-  if(p){
-    syncStatus='busy';updateSyncUI();
-    pullFromCloud().then(()=>{if(syncStatus!=='error')pushToCloud(true)});
+
+  if(best?.strict){
+   const x=best.strict;
+   $('ocrDebug').textContent=
+    `Артикул: ${x.product.offer_id}\n`+
+    `Название: ${x.product.name}\n`+
+    `Первое слово: ${best.firstWord} ✓\n`+
+    `Цвет: ${best.lastWord} ✓\n`+
+    `Доп. слова: ${(x.matched||[]).join(', ')||'—'} ✓\n`+
+    `Суффикс после 21242: ${articleSuffixes(bestText).join(', ')}\n`+
+    `Уверенность: ${Math.round(bestConf)}%`;
+   $('ocrInfo').textContent='Совпадение: артикул + начало + цвет + слова. Проверь и нажми +1.';
+   lookup(x.product.offer_id);
+  }else if(best?.ranked?.length){
+   $('ocrInfo').textContent='Есть похожие. Автовыбор только при: артикул (после 21242) + первое слово + цвет + ещё ≥1 слово. Нажми нужный или поднеси чётче.';
+   showOcrCandidates(best.ranked);
+   const top=outputs.sort((a,b)=>b.conf-a.conf)[0];
+   if(top)$('ocrDebug').textContent='Прочитано:\n'+top.text.slice(0,750)+'\n\nСлова после коррекции: '+(best.labelWords||[]).join(' ');
   }else{
-    syncStatus='unset';updateSyncUI();
+   const top=outputs.sort((a,b)=>b.conf-a.conf)[0];
+   $('ocrDebug').textContent=top
+    ?('Текст ('+Math.round(top.conf)+'%):\n'+top.text.slice(0,900)+'\n\nСлова: '+(best?.labelWords||[]).join(' '))
+    :'Текст не прочитан. Поднеси этикетку ближе, ровно, без бликов, чтобы она заполняла рамку.';
+   $('ocrInfo').textContent='Не хватает данных для автовыбора. Нужны: артикул после 21242, первое слово, цвет и ещё слово названия.';
   }
-  render();
+ }catch(e){
+  $('ocrInfo').textContent='Ошибка распознавания: '+e.message;
+ }finally{
+  await ocrWorker?.setParameters({tessedit_pageseg_mode:'6'}).catch(()=>{});
+  busy=false;
+  if(stream&&!current&&!scanPaused)scheduleScan(1000);
+ }
 }
-async function testSync(){
-  const inp=document.getElementById('syncPwdInput');
-  const p=(inp?inp.value.trim():'')||getPassword();
-  if(!p){alert('Сначала введите пароль.');return}
-  setPassword(p);
-  syncStatus='busy';updateSyncUI();
-  try{
-    const res=await fetch(SYNC_URL+'/data',{
-      method:'GET',
-      headers:{'X-Sync-Password':p,'Content-Type':'application/json','Accept':'application/json'},
-      cache:'no-store'
-    });
-    if(res.status===401||res.status===403){
-      syncStatus='error';updateSyncUI();
-      alert('Неверный пароль или доступ запрещён.');
-      return;
-    }
-    if(res.ok||res.status===404||res.status===204){
-      syncStatus='ok';updateSyncUI();
-      alert('Подключение успешно.');
-      pushToCloud(true);
-    }else{
-      syncStatus='error';updateSyncUI();
-      alert('Ошибка сервера: '+res.status);
-    }
-  }catch(e){
-    syncStatus='error';updateSyncUI();
-    alert('Нет сети или Worker недоступен.');
-  }
-}
-window.addEventListener('online',()=>{
-  if(getPassword()){
-    pullFromCloud().then(()=>pushToCloud(true));
-  }
-});
-(async function initSync(){
-  if(getPassword()){
-    await pullFromCloud();
-  }else{
-    syncStatus='unset';
-  }
-  render();
+
+function openReview(){if(!products.length){alert('Сначала загрузи товары из Ozon.');return;}const missing=products.filter(p=>!countedSet.has(p.offer_id));if(!zeroSelectionInitialized){zeroSelected=new Set(missing.map(p=>p.offer_id));zeroSelectionInitialized=true;}renderReview();$('review').classList.remove('hidden');$('review').scrollIntoView({behavior:'smooth',block:'start'});persist();}
+function renderReview(){const missing=products.filter(p=>!countedSet.has(p.offer_id));const counted=products.filter(p=>countedSet.has(p.offer_id));$('reviewCounted').textContent=counted.length;$('reviewZero').textContent=zeroSelected.size;$('reviewSkip').textContent=missing.length-zeroSelected.size;$('missingList').innerHTML=missing.length?missing.map(p=>{const st=(p.warehouse_stocks||{})[String(warehouseId)]||{present:0,reserved:0};return `<label class="checkrow"><input type="checkbox" data-zero="${esc(p.offer_id)}" ${zeroSelected.has(p.offer_id)?'checked':''}><span style="flex:1"><b>${esc(p.offer_id)}</b><small>${esc(p.name)}</small><small>Сейчас Ozon: ${st.present} · резерв: ${st.reserved} · новое: ${zeroSelected.has(p.offer_id)?'0':'без изменений'}</small></span><span class="tag warn">Не сканирован</span></label>`;}).join(''):'<div class="small">Все товары пересчитаны.</div>';$('countedList').innerHTML=counted.length?counted.map(p=>`<div class="item"><div><b>${esc(p.offer_id)}</b><small>${esc(p.name)}</small></div><span class="tag good">${counts.get(p.offer_id)||0} шт.</span></div>`).join(''):'<div class="small">Нет пересчитанных товаров.</div>';$('missingList').querySelectorAll('[data-zero]').forEach(el=>el.addEventListener('change',()=>{el.checked?zeroSelected.add(el.dataset.zero):zeroSelected.delete(el.dataset.zero);renderReview();persist();}));}
+async function send(){const chosen=products.filter(p=>countedSet.has(p.offer_id)||zeroSelected.has(p.offer_id));if(!chosen.length){alert('Нет товаров для отправки.');return;}const skipped=products.length-chosen.length;const zeros=chosen.filter(p=>!countedSet.has(p.offer_id)).length;const message=`Отправить остатки в Ozon?\n\nСклад: ${selectedWarehouse()?.name||warehouseId}\nТоваров к обновлению: ${chosen.length}\nНепросканированных с остатком 0: ${zeros}\nПропущенных без изменений: ${skipped}\n\nЭто действие изменит остатки в кабинете Ozon. Отменить отправку после применения нельзя.`;if(!confirm(message))return;$('sendBtn').disabled=true;$('sendResult').textContent='Отправляю остатки в Ozon. Не закрывай страницу…';try{const payload={warehouse_id:Number(warehouseId),items:chosen.map(p=>({offer_id:p.offer_id,product_id:p.product_id,sku:p.sku,quantity:countedSet.has(p.offer_id)?(counts.get(p.offer_id)||0):0}))};const d=await api('/api/stocks/update','POST',payload);const failed=d.results.filter(r=>!r.updated);const warnings=d.results.filter(r=>r.reserved_exceeds_count);let msg=`Ozon подтвердил обновление: ${d.updated} из ${d.total}. Ошибок: ${d.failed}.`;if(warnings.length)msg+=` Внимание: у ${warnings.length} товаров резерв больше пересчитанного количества; доступный остаток отправлен как 0, резерв останется.`;if(failed.length)msg+='\nОшибки:\n'+failed.slice(0,12).map(r=>`${r.offer_id}: ${(r.errors||[]).join(', ')}`).join('\n');$('sendResult').textContent=msg;setStatus(d.failed?'Есть ошибки':'Остатки отправлены');}catch(e){$('sendResult').textContent='Ошибка отправки: '+e.message;setStatus('Ошибка отправки');}finally{$('sendBtn').disabled=false;}}
+function download(name,data){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);}
+$('saveConfig').onclick=saveConfig;$('testConnection').onclick=testConnection;$('editConfig').onclick=expandConfig;$('testConnectionCompact').onclick=testConnection;$('loadCatalog').onclick=loadCatalog;$('warehouseSelect').onchange=()=>{warehouseId=$('warehouseSelect').value;persist();};$('cameraBtn').onclick=()=>stream?stopCamera():startCamera();$('zoomRange').oninput=e=>{setCameraZoom(e.target.value);};$('plus').onclick=addOne;$('find').onclick=()=>lookup($('manual').value);$('manual').onkeydown=e=>{if(e.key==='Enter')lookup(e.target.value);};$('search').oninput=renderSearch;$('reviewBtn').onclick=openReview;$('selectAllZero').onclick=()=>{zeroSelected=new Set(products.filter(p=>!countedSet.has(p.offer_id)).map(p=>p.offer_id));zeroSelectionInitialized=true;renderReview();persist();};$('clearZero').onclick=()=>{zeroSelected.clear();zeroSelectionInitialized=true;renderReview();persist();};$('sendBtn').onclick=send;$('backup').onclick=()=>download('ozon-inventory-api-backup.json',{version:2,products,warehouses,warehouseId,counts:[...counts],counted:[...countedSet],zeroSelected:[...zeroSelected],zeroSelectionInitialized,recent});$('reset').onclick=()=>{if(!confirm('Начать новый пересчёт? Все текущие количества будут сброшены. Каталог Ozon останется загруженным.'))return;counts=new Map();countedSet=new Set();zeroSelected=new Set();zeroSelectionInitialized=false;recent=[];current=null;$('match').classList.add('hidden');$('review').classList.add('hidden');$('sendResult').textContent='';stats();persist();$('ocrInfo').textContent='Новый пересчёт начат с нуля.';};
+$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.version!==2||!Array.isArray(d.products))throw new Error('Неподходящий формат копии');products=d.products;warehouses=d.warehouses||[];warehouseId=String(d.warehouseId||'');counts=new Map(d.counts||[]);countedSet=new Set(d.counted||[]);zeroSelected=new Set(d.zeroSelected||[]);zeroSelectionInitialized=!!d.zeroSelectionInitialized;recent=d.recent||[];$('app').classList.remove('hidden');stats();persist();alert('Копия восстановлена. При необходимости заново загрузи актуальный каталог Ozon.');}catch(err){alert('Не удалось восстановить: '+err.message);}finally{e.target.value='';}};
+try{const c=JSON.parse(localStorage.getItem(CONFIG)||'{}');workerUrl=c.workerUrl||'';appToken=c.appToken||'';$('workerUrl').value=workerUrl;$('appToken').value=appToken;if(workerUrl&&appToken){collapseConfig();$('connectionInfo').textContent='Настройки подключения сохранены на этом устройстве.';}const d=JSON.parse(localStorage.getItem(STORE)||'null');if(d&&Array.isArray(d.products)){products=d.products;warehouses=d.warehouses||[];warehouseId=String(d.warehouseId||'');counts=new Map(d.counts||[]);countedSet=new Set(d.counted||[]);zeroSelected=new Set(d.zeroSelected||[]);zeroSelectionInitialized=!!d.zeroSelectionInitialized;recent=d.recent||[];$('app').classList.remove('hidden');$('catalogTag').textContent=products.length+' товаров (сохранено)';$('catalogInfo').textContent='Восстановлен сохранённый каталог. Перед новой инвентаризацией обнови данные из Ozon.';if(warehouses.length){const choices=warehouses.filter(w=>!w.is_rfbs);$('warehouseSelect').innerHTML=choices.map(w=>`<option value="${w.warehouse_id}">${esc(w.name)}</option>`).join('');$('warehouseSelect').value=warehouseId;$('warehouseWrap').classList.toggle('hidden',choices.length<2);}stats();}}catch(e){}
+try{if(!products.length){const cc=JSON.parse(localStorage.getItem(CATALOG_CACHE)||'null');if(cc&&Array.isArray(cc.products)&&Date.now()-cc.at<10*60*1000){products=cc.products;warehouses=cc.warehouses||[];warehouseId=String(cc.warehouseId||'');$('app').classList.remove('hidden');$('catalogTag').textContent=products.length+' товаров (кэш)';$('catalogInfo').textContent='Показан сохранённый каталог. Для актуализации нажми «Загрузить товары из Ozon».';stats();}}}catch(e){}
+window.addEventListener('beforeunload',()=>{if(stream)stopCamera();});
 })();
-render();
-</script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});</script></body>
-</html>
+</script></body></html>
